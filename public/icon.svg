@@ -1,0 +1,9 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="90" cy="90" r="90" />
+    </clipPath>
+  </defs>
+  <rect width="180" height="180" rx="90" fill="#ffffff" />
+  <image href="/logo.jpg" xlink:href="/logo.jpg" width="180" height="180" preserveAspectRatio="xMidYMid slice" clip-path="url(#circleClip)" />
+</svg>
