@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Bell, CalendarDays, CheckCheck, FolderKanban, Info, Search, SearchX } from 'lucide-react'
+import { Bell, CalendarDays, CheckCheck, FolderKanban, Info, Search, SearchX, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +10,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { EmptyState } from '@/components/shared/section-heading'
+import {
+  CareerReadinessAnalyzer,
+  ReadinessOverviewCard,
+  useCareerReadinessState,
+} from '@/components/dashboard/career-readiness-analyzer'
 import { cn } from '@/lib/utils'
 
 type Status = 'Complete' | 'In progress' | 'Not started' | 'At risk'
@@ -57,11 +62,23 @@ function Panel({ title, action, children, className }: { title: string; action?:
 }
 
 export function DashboardView() {
+  const [activeTab, setActiveTab] = useState<'overview' | 'milestones' | 'readiness'>('overview')
   const [notifications, setNotifications] = useState(initialNotifications)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<Status | 'All'>('All')
+  const { profile, setProfile, analysis, setAnalysis } = useCareerReadinessState()
   const unread = notifications.filter((n) => n.unread).length
   const max = Math.max(...weekly.map((w) => w.value))
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const tab = params.get('tab')
+    if (tab === 'readiness' || tab === 'milestones' || tab === 'overview') {
+      setActiveTab(tab)
+    } else if (window.location.hash === '#career-readiness-analyzer') {
+      setActiveTab('readiness')
+    }
+  }, [])
 
   const rows = useMemo(
     () =>
@@ -87,10 +104,14 @@ export function DashboardView() {
         </p>
       </div>
 
-      <Tabs defaultValue="overview" className="gap-6">
-        <TabsList>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="gap-6">
+        <TabsList className="flex-wrap">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
+          <TabsTrigger value="readiness">
+            <Sparkles data-icon="inline-start" aria-hidden="true" />
+            Career Readiness Analyzer
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="grid gap-6 lg:grid-cols-3">
@@ -220,6 +241,8 @@ export function DashboardView() {
               </Link>
             </div>
           </Panel>
+
+          <ReadinessOverviewCard profile={profile} onOpenAnalyzer={() => setActiveTab('readiness')} />
         </TabsContent>
 
         <TabsContent value="milestones">
@@ -284,6 +307,15 @@ export function DashboardView() {
               </Table>
             )}
           </section>
+        </TabsContent>
+
+        <TabsContent value="readiness">
+          <CareerReadinessAnalyzer
+            profile={profile}
+            setProfile={setProfile}
+            analysis={analysis}
+            setAnalysis={setAnalysis}
+          />
         </TabsContent>
       </Tabs>
     </div>
